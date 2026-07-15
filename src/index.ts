@@ -1,9 +1,9 @@
-// src/index.ts
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { createClient } from "@libsql/client/web";
 import blogRouter from "./blog";
 import { hashPassword, verifyPassword, signJWT, verifyJWT, extractBearerToken, type JwtUser } from "./auth";
+import { courses } from "./courses";
 
 type Bindings = {
   TURSO_URL: string;
@@ -13,12 +13,12 @@ type Bindings = {
 
 const app = new Hono<{ Bindings: Bindings }>();
 
-// 🚀 ONLY ONE CORS BLOCK: Explicit and dynamic
-app.use('*', cors({
+// 🚀 FIXED: Changed '*' to '/*' to apply to all nested routes (like /api/courses)
+// 🚀 FIXED: Removed exposeHeaders: ['*'] which breaks the spec when credentials: true
+app.use('/*', cors({
   origin: (origin) => origin || '*', 
   allowMethods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowHeaders: ['Content-Type', 'Authorization', 'Accept'], 
-  exposeHeaders: ['*'],
   maxAge: 86400,
   credentials: true,
 }));
@@ -123,6 +123,8 @@ app.get("/auth/me", async (c) => {
 });
 
 app.route("/blog", blogRouter);
+app.route('/api/courses', courses);
+
 app.get("/", (c) => c.text("Backend is running!"));
 
 export default app;
